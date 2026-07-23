@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install SVG renderer
+        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
+      - name: Run content contracts
+        run: python3 -m unittest -v tests.test_content
+      - name: Render social preview
+        run: rsvg-convert -w 2400 -h 1350 founder-story-card.svg -o preview.png
+      - name: Verify output
+        run: |
+          test -s preview.png
+          file preview.png
